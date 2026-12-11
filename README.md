@@ -128,8 +128,7 @@ and the warning disappears.
   licensed photography into a folder and reference it in the `.hero`,
   partner cards, etc. — happy to wire that up once you have images picked.
 - **Registry amounts:** Rushaga's sector figures are converted from the
-  school's UGX quotations at roughly $1 = 3,700 UGX; FZS's tiers are
-  converted from EUR at roughly €1 = $1.15. Both drift with the exchange
+  school's UGX quotations at roughly $1 = 3,700 UGX, which drifts with the exchange
   rate — update the `data-amt` values and visible `$` labels in the Registry
   section whenever you want to refresh them.
 - **Contact details:** Wellesley, MA and `info@stbarthgorillafund.org`.
@@ -145,3 +144,8 @@ Open `index.html` directly in a browser — as long as the `assets` folder
 sits next to it, the logo and favicon will load correctly. The PayPal
 buttons will render using the sandbox `client-id=test` until you swap in
 your live Client ID (step 3 above).
+
+## White Party page
+`white-party.html` is a separate donation page for the White Party in St. Barth
+(share the link stbarthgorillafund.org/white-party.html). It uses the same PayPal
+client ID as the main page, and gifts are labelled "White Party" in PayPal.
