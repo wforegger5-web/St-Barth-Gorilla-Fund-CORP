@@ -977,15 +977,15 @@
         </div>
 
         <div class="amounts" id="amountGrid">
-          <button type="button" class="amt-btn" data-amt="25">$25</button>
-          <button type="button" class="amt-btn active" data-amt="100">$100</button>
           <button type="button" class="amt-btn" data-amt="250">$250</button>
-          <button type="button" class="amt-btn" data-amt="500">$500</button>
+          <button type="button" class="amt-btn active" data-amt="1000">$1,000</button>
+          <button type="button" class="amt-btn" data-amt="2500">$2,500</button>
+          <button type="button" class="amt-btn" data-amt="5000">$5,000</button>
         </div>
 
         <div class="field">
           <label for="customAmt">Amount (USD)</label>
-          <input type="number" id="customAmt" min="1" step="1" value="100">
+          <input type="number" id="customAmt" min="1" step="1" value="1000">
         </div>
 
         <div class="field">
@@ -1162,7 +1162,7 @@
      ========================================================= */
 
   let selectedFreq = 'one-time';
-  let selectedAmount = 100;
+  let selectedAmount = 1000;
 
   const amountGrid = document.getElementById('amountGrid');
   const customAmt = document.getElementById('customAmt');
