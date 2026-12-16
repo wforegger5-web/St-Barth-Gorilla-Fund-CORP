@@ -1236,9 +1236,17 @@
   document.addEventListener('DOMContentLoaded', bindThankYou);
   if (document.readyState !== 'loading') bindThankYou();
 
+  // Amount PayPal actually charged (not whatever is in the box now)
+  function capturedAmount(details, fallback){
+    try {
+      const v = parseFloat(details.purchase_units[0].payments.captures[0].amount.value);
+      if (Number.isFinite(v)) return v;
+    } catch (e) {}
+    return fallback;
+  }
   function showThankYou(container, details, amount){
     const name = details && details.payer && details.payer.name ? details.payer.name.given_name : '';
-    container.innerHTML = `<p style="font-family:var(--serif); font-size:19px; color:var(--gold-light);">Thank you${name ? ', ' + name : ''} — your gift of $${amount.toFixed(2)} was received.</p>`;
+    container.innerHTML = `<p style="font-family:var(--serif); font-size:19px; color:var(--gold-light);">Thank you${name ? ', ' + name : ''} — your gift${Number.isFinite(amount) ? ' of $' + amount.toFixed(2) : ''} was received.</p>`;
     openThankYou(name, amount);
   }
 
@@ -1264,7 +1272,7 @@
       },
       onApprove: function(data, actions) {
         return actions.order.capture().then(function(details){
-          showThankYou(donateButtonContainer, details, parseFloat(customAmt.value));
+          showThankYou(donateButtonContainer, details, capturedAmount(details, NaN));
         });
       },
       onError: function(err) {
@@ -1302,7 +1310,7 @@
         return actions.order.capture().then(function(details){
           let total = 0;
           registryCheckboxes.forEach(cb => { if (cb.checked) total += registryItemAmount(cb); });
-          showThankYou(document.getElementById('paypal-button-registry'), details, total);
+          showThankYou(document.getElementById('paypal-button-registry'), details, capturedAmount(details, total));
         });
       },
       onError: function(err) {
