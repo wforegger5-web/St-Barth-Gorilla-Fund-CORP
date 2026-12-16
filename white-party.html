@@ -177,9 +177,26 @@
   amt.addEventListener('input', () => amounts.querySelectorAll('button').forEach(x => x.classList.remove('active')));
 
   const box = document.getElementById('paypal-button-wp');
+  // Lock the amount once checkout starts so it can't change after PayPal sets the charge
+  function lockAmt(locked){
+    amt.disabled = locked;
+    amounts.querySelectorAll('button').forEach(b => { b.disabled = locked; });
+    let note = document.getElementById('amtLockNote');
+    if (locked && !note) {
+      note = document.createElement('p');
+      note.id = 'amtLockNote';
+      note.className = 'note';
+      note.textContent = 'Amount locked while checkout is open. To change it, close PayPal or refresh the page.';
+      amt.insertAdjacentElement('afterend', note);
+    } else if (!locked && note) {
+      note.remove();
+    }
+  }
   if (typeof paypal !== 'undefined') {
     paypal.Buttons({
       style: { layout: 'vertical', color: 'black', shape: 'rect', label: 'donate' },
+      onClick: () => lockAmt(true),
+      onCancel: () => lockAmt(false),
       createOrder: (data, actions) => {
         const value = parseFloat(amt.value);
         if (!value || value <= 0) {
@@ -194,6 +211,7 @@
         });
       },
       onApprove: (data, actions) => actions.order.capture().then(details => {
+        lockAmt(false);
         const name = details && details.payer && details.payer.name ? details.payer.name.given_name : '';
         let value = NaN;
         try { value = parseFloat(details.purchase_units[0].payments.captures[0].amount.value); } catch (e) {}
@@ -203,6 +221,7 @@
         box.replaceChildren(p);
       }),
       onError: err => {
+        lockAmt(false);
         console.error('PayPal error:', err);
         alert('Something went wrong starting checkout. Please try again in a moment.');
       }
