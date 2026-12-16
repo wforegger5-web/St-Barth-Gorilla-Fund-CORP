@@ -195,10 +195,11 @@
       },
       onApprove: (data, actions) => actions.order.capture().then(details => {
         const name = details && details.payer && details.payer.name ? details.payer.name.given_name : '';
-        const value = parseFloat(amt.value);
+        let value = NaN;
+        try { value = parseFloat(details.purchase_units[0].payments.captures[0].amount.value); } catch (e) {}
         const p = document.createElement('p');
         p.className = 'thanks';
-        p.textContent = `Thank you${name ? ', ' + name : ''}. Your gift of $${value.toFixed(2)} was received. PayPal is emailing you a receipt.`;
+        p.textContent = `Thank you${name ? ', ' + name : ''}. Your gift${Number.isFinite(value) ? ' of $' + value.toFixed(2) : ''} was received. PayPal is emailing you a receipt.`;
         box.replaceChildren(p);
       }),
       onError: err => {
