@@ -1236,6 +1236,28 @@
   document.addEventListener('DOMContentLoaded', bindThankYou);
   if (document.readyState !== 'loading') bindThankYou();
 
+  // Lock amount inputs once checkout starts, so the amount can't change
+  // after PayPal has set the charge. Unlocked on cancel, error or success.
+  function setLocked(elements, noteAfter, locked){
+    elements.forEach(el => { el.disabled = locked; });
+    if (!noteAfter) return;
+    let note = noteAfter.parentNode.querySelector('.amt-lock-note');
+    if (locked && !note) {
+      note = document.createElement('p');
+      note.className = 'donate-note amt-lock-note';
+      note.textContent = 'Amount locked while checkout is open. To change it, close PayPal or refresh the page.';
+      noteAfter.insertAdjacentElement('afterend', note);
+    } else if (!locked && note) {
+      note.remove();
+    }
+  }
+  function lockDonate(locked){
+    setLocked([customAmt, ...amountGrid.querySelectorAll('.amt-btn')], customAmt, locked);
+  }
+  function lockRegistry(locked){
+    setLocked([...document.querySelectorAll('.reg-row input')], null, locked);
+  }
+
   // Amount PayPal actually charged (not whatever is in the box now)
   function capturedAmount(details, fallback){
     try {
@@ -1256,6 +1278,8 @@
     // --- Main "Support the Fund" donate button ---
     paypal.Buttons({
       style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'donate' },
+      onClick: function(){ lockDonate(true); },
+      onCancel: function(){ lockDonate(false); },
       createOrder: function(data, actions) {
         const amount = parseFloat(customAmt.value);
         if (!amount || amount <= 0) {
@@ -1272,10 +1296,12 @@
       },
       onApprove: function(data, actions) {
         return actions.order.capture().then(function(details){
+          lockDonate(false);
           showThankYou(donateButtonContainer, details, capturedAmount(details, NaN));
         });
       },
       onError: function(err) {
+        lockDonate(false);
         console.error('PayPal error:', err);
         alert('Something went wrong starting checkout. Please try again in a moment.');
       }
@@ -1284,6 +1310,8 @@
     // --- Registry checklist "Give These Items" button ---
     paypal.Buttons({
       style: { layout: 'vertical', color: 'gold', shape: 'rect', label: 'donate' },
+      onClick: function(){ lockRegistry(true); },
+      onCancel: function(){ lockRegistry(false); },
       createOrder: function(data, actions) {
         const selected = [];
         let total = 0;
@@ -1310,10 +1338,12 @@
         return actions.order.capture().then(function(details){
           let total = 0;
           registryCheckboxes.forEach(cb => { if (cb.checked) total += registryItemAmount(cb); });
+          lockRegistry(false);
           showThankYou(document.getElementById('paypal-button-registry'), details, capturedAmount(details, total));
         });
       },
       onError: function(err) {
+        lockRegistry(false);
         console.error('PayPal error:', err);
         alert('Something went wrong starting checkout. Please try again in a moment.');
       }
