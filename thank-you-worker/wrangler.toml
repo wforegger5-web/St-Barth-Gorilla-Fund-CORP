@@ -6,7 +6,7 @@ compatibility_date = "2025-01-01"
 
 [vars]
 FROM_EMAIL = "info@stbarthgorillaexpeditions.com"
-FROM_NAME = "Saint Barth Gorilla Fund"
+FROM_NAME = "St. Barth Gorilla Fund Corp"
 # REPLY_TO = "fund@stbarthgorillafund.org"
 
 # Secrets are NOT stored here. Set them with:

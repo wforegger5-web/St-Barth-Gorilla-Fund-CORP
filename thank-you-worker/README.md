@@ -42,7 +42,7 @@ Cloudflare -> your Worker -> **Settings** -> **Variables and Secrets** -> add:
 | `PAYPAL_WEBHOOK_ID` | Text | from step 3 |
 | `RESEND_API_KEY` | **Secret** | from step 2 |
 | `FROM_EMAIL` | Text | `info@stbarthgorillaexpeditions.com` |
-| `FROM_NAME` | Text | `Saint Barth Gorilla Fund` |
+| `FROM_NAME` | Text | `St. Barth Gorilla Fund Corp` |
 
 Optional: `REPLY_TO` (where replies go). Then click **Deploy**.
 
