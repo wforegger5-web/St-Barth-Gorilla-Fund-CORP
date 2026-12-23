@@ -8,7 +8,7 @@ const env = (extra = {}) => ({
 });
 const hdrs = { 'paypal-auth-algo': 'SHA256withRSA', 'paypal-cert-url': 'https://api.paypal.com/cert', 'paypal-transmission-id': 't1', 'paypal-transmission-sig': 'sig', 'paypal-transmission-time': '2026-10-14T00:00:00Z', 'content-type': 'application/json' };
 const capture = (over = {}) => ({ event_type: 'PAYMENT.CAPTURE.COMPLETED', resource: { id: 'CAP1', amount: { value: '14092.00', currency_code: 'USD' }, supplementary_data: { related_ids: { order_id: 'ORD1' } }, ...over } });
-const order = (over = {}) => ({ payer: { email_address: 'donor@example.com', name: { given_name: 'Amy' } }, purchase_units: [{ description: "Saint Barth Gorilla Fund Registry — Text Books, Fund the Boys' Dormitory" }], ...over });
+const order = (over = {}) => ({ payer: { email_address: 'donor@example.com', name: { given_name: 'Amy' } }, purchase_units: [{ description: "St. Barth Gorilla Fund Corp Registry — Text Books, Fund the Boys' Dormitory" }], ...over });
 
 function mockFetch({ verify = 'SUCCESS', ord = order(), resendOk = true } = {}) {
   const calls = { resend: [], paypal: [] };
@@ -31,7 +31,7 @@ let res = await worker.fetch(post(capture()), env());
 assert.equal(res.status, 200); assert.equal(calls.resend.length, 1);
 const mail = calls.resend[0];
 assert.deepEqual(mail.to, ['donor@example.com']);
-assert.equal(mail.from, 'Saint Barth Gorilla Fund <info@stbarthgorillaexpeditions.com>');
+assert.equal(mail.from, 'St. Barth Gorilla Fund Corp <info@stbarthgorillaexpeditions.com>');
 assert.match(mail.text, /Dear Amy,/); assert.match(mail.text, /\$14,092\.00/);
 assert.match(mail.text, /Text Books, Fund the Boys' Dormitory/);
 assert.equal(calls.paypal[0].webhook_id, 'WH-1');

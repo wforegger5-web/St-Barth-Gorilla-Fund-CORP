@@ -1,5 +1,5 @@
 /**
- * Saint Barth Gorilla Fund — automatic thank-you email
+ * St. Barth Gorilla Fund Corp — automatic thank-you email
  *
  * A Cloudflare Worker. PayPal calls it (a "webhook") every time a payment is
  * completed. It checks the call really came from PayPal, looks up who paid,
@@ -14,7 +14,7 @@
  *   PAYPAL_WEBHOOK_ID     ID PayPal gives the webhook (text)
  *   RESEND_API_KEY        Resend API key            (SECRET)
  *   FROM_EMAIL            e.g. info@stbarthgorillaexpeditions.com
- *   FROM_NAME             optional, default "Saint Barth Gorilla Fund"
+ *   FROM_NAME             optional, default "St. Barth Gorilla Fund Corp"
  *   REPLY_TO              optional, where donor replies go (default FROM_EMAIL)
  *   PAYPAL_API_BASE       optional, default https://api-m.paypal.com (live)
  *
@@ -175,13 +175,13 @@ function buildEmail(donor) {
   const gift = amount ? `your gift of ${amount}` : 'your gift';
 
   // The order description is built by the website, e.g.
-  // "Saint Barth Gorilla Fund Registry — Text Books, Fund the Boys' Dormitory".
+  // "St. Barth Gorilla Fund Corp Registry — Text Books, Fund the Boys' Dormitory".
   const chose = donor.description ? `You chose to support: ${donor.description}.` : '';
 
   const text = [
     greeting,
     '',
-    `Thank you for ${gift} to the Saint Barth Gorilla Fund. It will go to the schools and conservation organizations the Fund supports in Uganda, Tanzania, and Rwanda, and it is felt on the ground.`,
+    `Thank you for ${gift} to the St. Barth Gorilla Fund Corp. It will go to the schools and conservation organizations the Fund supports in Uganda, Tanzania, and Rwanda, and it is felt on the ground.`,
     chose,
     '',
     'PayPal has also emailed you a payment receipt. That receipt is your record of this transaction.',
@@ -189,7 +189,7 @@ function buildEmail(donor) {
     'If you have any questions, just reply to this email.',
     '',
     'With gratitude,',
-    'The Saint Barth Gorilla Fund',
+    'The St. Barth Gorilla Fund Corp',
     'A Massachusetts nonprofit corporation',
     N,
     'https://stbarthgorillafund.org',
@@ -199,13 +199,13 @@ function buildEmail(donor) {
 
   const html = `<!doctype html><html><body style="margin:0;background:#f4efe2;">
 <div style="max-width:560px;margin:0 auto;padding:36px 28px;font-family:Georgia,'Times New Roman',serif;color:#1b1a16;line-height:1.6;font-size:16px;">
-  <p style="letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#8a6a2c;margin:0 0 22px;">Saint Barth Gorilla Fund</p>
+  <p style="letter-spacing:.2em;text-transform:uppercase;font-size:12px;color:#8a6a2c;margin:0 0 22px;">St. Barth Gorilla Fund Corp</p>
   <p>${esc(greeting)}</p>
-  <p>Thank you for ${esc(gift)} to the Saint Barth Gorilla Fund. It will go to the schools and conservation organizations the Fund supports in Uganda, Tanzania, and Rwanda, and it is felt on the ground.</p>
+  <p>Thank you for ${esc(gift)} to the St. Barth Gorilla Fund Corp. It will go to the schools and conservation organizations the Fund supports in Uganda, Tanzania, and Rwanda, and it is felt on the ground.</p>
   ${chose ? `<p>${esc(chose)}</p>` : ''}
   <p>PayPal has also emailed you a payment receipt. That receipt is your record of this transaction.</p>
   <p>If you have any questions, just reply to this email.</p>
-  <p style="margin-top:28px;">With gratitude,<br>The Saint Barth Gorilla Fund</p>
+  <p style="margin-top:28px;">With gratitude,<br>The St. Barth Gorilla Fund Corp</p>
   <p style="font-size:13px;color:#6b665a;margin-top:28px;border-top:1px solid #d9d0b8;padding-top:14px;">
     A Massachusetts nonprofit corporation<br>
     ${esc(N)}<br>
@@ -213,12 +213,12 @@ function buildEmail(donor) {
   </p>
 </div></body></html>`;
 
-  return { subject: 'Thank you for your gift to the Saint Barth Gorilla Fund', text, html };
+  return { subject: 'Thank you for your gift to the St. Barth Gorilla Fund Corp', text, html };
 }
 
 async function sendThankYou(donor, env) {
   const { subject, text, html } = buildEmail(donor);
-  const fromName = env.FROM_NAME || 'Saint Barth Gorilla Fund';
+  const fromName = env.FROM_NAME || 'St. Barth Gorilla Fund Corp';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },

@@ -1,6 +1,6 @@
 [README.md](https://github.com/user-attachments/files/31153251/README.md)
 
-# Saint Barth Gorilla Fund — Website
+# St. Barth Gorilla Fund Corp — Website
 
 A static site (`index.html` + an `assets/logos/` folder) styled to match the
 parent brand, [stbarthgorillaexpeditions.com](https://www.stbarthgorillaexpeditions.com/):
