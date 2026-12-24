@@ -239,6 +239,43 @@
   .partner-card .link a{color:var(--gold-light); border-bottom:1px solid transparent;}
   .partner-card .link a:hover{border-color:var(--gold-light);}
 
+  .brand{flex-shrink:0;}
+  .brand .name{white-space:nowrap;}
+  @media (min-width:1181px){
+    .navlinks{gap:20px;}
+    .navlinks a{white-space:nowrap; letter-spacing:0.07em;}
+    .navlinks .btn{padding:11px 18px;}
+  }
+  @media (min-width:901px) and (max-width:1180px){
+    .navlinks{position:fixed; top:0; right:-100%; width:340px; height:100vh; background:var(--charcoal);
+      flex-direction:column; align-items:flex-start; padding:110px 34px 40px; transition:right .4s ease; border-left:1px solid var(--line);}
+    .navlinks.open{right:0;}
+    .navlinks a{font-size:13px;}
+    .burger{display:flex; position:relative; z-index:1;}
+  }
+
+  /* ---------- SCHOLARS ---------- */
+  .scholar-grid{display:grid; grid-template-columns:repeat(5,1fr); gap:14px;}
+  .scholar-grid figure{margin:0; background:var(--charcoal); border:1px solid var(--line);}
+  .scholar-grid img{width:100%; height:auto; aspect-ratio:4/5; object-fit:cover;}
+  .scholar-grid figcaption{padding:16px 16px 18px; font-family:var(--serif); font-size:22px; line-height:1.2; color:var(--ivory);}
+  .scholar-costs{display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:44px;}
+  .scholar-costs > div{background:var(--black); padding:26px 28px;}
+  .scholar-costs .num{font-family:var(--serif); font-size:32px; line-height:1.2; color:var(--gold-light); font-weight:500;}
+  .scholar-costs .label{font-size:14px; color:var(--ivory-dim); margin-top:6px;}
+  .scholar-foot{display:flex; justify-content:space-between; align-items:center; gap:28px; margin-top:36px;}
+  .scholar-foot p{font-size:14px; max-width:620px;}
+  @media (max-width:900px){
+    .scholar-grid{display:flex; gap:10px; overflow-x:auto; scroll-snap-type:x proximity; margin:0 -20px; padding:0 20px 4px;}
+    .scholar-grid figure{flex:0 0 46%; scroll-snap-align:center;}
+    .scholar-grid figcaption{padding:12px 12px 14px; font-size:19px;}
+    .scholar-costs{margin-top:24px; grid-template-columns:1fr;}
+    .scholar-costs > div{padding:14px 16px;}
+    .scholar-costs .num{font-size:22px;}
+    .scholar-costs .label{font-size:12px; line-height:1.4;}
+    .scholar-foot{flex-direction:column; align-items:flex-start; gap:18px; margin-top:22px;}
+  }
+
   /* ---------- REGISTRY / CHECKLIST (signature element) ---------- */
   .registry{
     background:var(--charcoal); border:1px solid var(--line); margin-top:90px;
@@ -578,6 +615,7 @@
     <div class="navlinks" id="navLinks">
       <a href="#mission">Our Purpose</a>
       <a href="#partners">Who We Support</a>
+      <a href="#scholars">Scholarships</a>
       <a href="#field-needs">The Registry</a>
       <a href="#involved">Get Involved</a>
       <a href="#contact">Contact</a>
@@ -787,6 +825,49 @@
 
 <div class="divider"></div>
 
+<section id="scholars">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Scholarships</span>
+      <h2>Five students ready for <em>secondary school</em></h2>
+      <p style="margin-top:14px; font-size:16px;">These students in Uganda are moving up to secondary school next year, and each needs a scholarship to go. A scholarship pays for tuition, school fees, and the personal supplies a student needs each term.</p>
+    </div>
+    <div class="scholar-grid reveal">
+      <figure>
+        <img src="assets/scholars/scholar-1.jpg" width="640" height="800" loading="lazy" alt="Portrait of Merisa, a scholarship student">
+        <figcaption>Merisa</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/scholars/scholar-2.jpg" width="640" height="800" loading="lazy" alt="Portrait of Tumuramye, a scholarship student">
+        <figcaption>Tumuramye</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/scholars/scholar-3.jpg" width="640" height="800" loading="lazy" alt="Portrait of Mathias, a scholarship student">
+        <figcaption>Mathias</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/scholars/scholar-4.jpg" width="640" height="800" loading="lazy" alt="Portrait of Mariam, a scholarship student">
+        <figcaption>Mariam</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/scholars/scholar-5.jpg" width="640" height="800" loading="lazy" alt="Portrait of Allan, a scholarship student">
+        <figcaption>Allan</figcaption>
+      </figure>
+    </div>
+    <div class="scholar-costs reveal">
+      <div><div class="num">$6,372.06</div><div class="label">First year of secondary school, all five students</div></div>
+      <div><div class="num">$33,102.94</div><div class="label">The rest of secondary school (Senior 2 to 6), all five</div></div>
+      <div><div class="num">$52,667.65</div><div class="label">A 3-year university course, all five</div></div>
+    </div>
+    <div class="scholar-foot reveal">
+      <p>Gifts go into one scholarship fund shared by all five students, not to a single child. Costs are estimates. A 4-year university course for all five is $68,841.18, and a 5-year course is $85,014.71.</p>
+      <a href="#registry-scholarships" class="btn solid" id="scholarGive">Fund a Scholarship</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
 <section id="field-needs">
   <div class="wrap">
     <div class="section-head reveal">
@@ -945,6 +1026,20 @@
         </div>
       </details>
 
+      <details class="registry-group" id="registry-scholarships" style="scroll-margin-top:90px;">
+        <summary>
+          <div><div class="g-title">Student Scholarships</div><div class="g-sub">Uganda — Education · Five students</div></div>
+          <span class="g-chevron">Show Items</span>
+        </summary>
+        <div class="registry-items">
+          <div class="reg-row"><input type="checkbox" id="sc1" data-name="Scholarships: One Student, One Term" data-amt="424.80"><label for="sc1"><span class="ri-name">One Student, One Term</span><span class="ri-amt">$424.80</span></label></div>
+          <div class="reg-row"><input type="checkbox" id="sc2" data-name="Scholarships: One Student, First Year" data-amt="1274.41"><label for="sc2"><span class="ri-name">One Student, First Year</span><span class="ri-amt">$1,274.41</span></label></div>
+          <div class="reg-row"><input type="checkbox" id="sc3" data-name="Scholarships: All Five Students, First Year" data-amt="6372.06"><label for="sc3"><span class="ri-name">All Five Students, First Year</span><span class="ri-amt">$6,372.06</span></label></div>
+          <div class="reg-row"><input type="checkbox" id="sc4" data-name="Scholarships: All Five Students, Senior 2 to 6" data-amt="33102.94"><label for="sc4"><span class="ri-name">All Five Students, Senior 2 to 6</span><span class="ri-amt">$33,102.94</span></label></div>
+          <div class="reg-row"><input type="checkbox" id="sc5" data-name="Scholarships: All Five Students, 3-Year University Course" data-amt="52667.65"><label for="sc5"><span class="ri-name">All Five Students, 3-Year University Course</span><span class="ri-amt">$52,667.65</span></label></div>
+        </div>
+      </details>
+
       <div class="registry-bar">
         <div>
           <div class="rb-count" id="rbCount">0 items selected</div>
@@ -992,6 +1087,7 @@
           <label for="designation">Designate To</label>
           <select id="designation">
             <option value="Area of Greatest Need">Area of Greatest Need</option>
+            <option value="Student Scholarships">Student Scholarships — Uganda</option>
             <option value="Rushaga Community Primary School">Rushaga Community Primary School — Uganda</option>
             <option value="Gifted Child Foundation Primary School">Gifted Child Foundation Primary School — Uganda</option>
             <option value="Gorilla Doctors">Gorilla Doctors — Uganda</option>
@@ -1384,7 +1480,9 @@
       }
     });
     rbCount.textContent = `${count} item${count === 1 ? '' : 's'} selected`;
-    rbTotal.textContent = `$${total.toLocaleString(undefined, {maximumFractionDigits: 0})}`;
+    total = Math.round(total * 100) / 100;
+    const cents = Number.isInteger(total) ? 0 : 2;
+    rbTotal.textContent = `$${total.toLocaleString('en-US', {minimumFractionDigits: cents, maximumFractionDigits: cents})}`;
   }
 
   registryCheckboxes.forEach(cb => {
@@ -1417,6 +1515,14 @@
   }
 
   recalcRegistry();
+
+  // "Fund a Scholarship" opens the scholarship list in the registry
+  const scholarGive = document.getElementById('scholarGive');
+  if (scholarGive) {
+    scholarGive.addEventListener('click', () => {
+      document.getElementById('registry-scholarships').open = true;
+    });
+  }
 
   // On phones, start the registry lists collapsed to keep the page short
   if (window.matchMedia('(max-width: 900px)').matches) {
