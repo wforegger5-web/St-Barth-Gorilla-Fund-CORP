@@ -1045,7 +1045,10 @@
           <div class="rb-count" id="rbCount">0 items selected</div>
           <div class="rb-total" id="rbTotal">$0</div>
         </div>
-        <div id="paypal-button-registry" style="min-width:220px;"></div>
+        <div style="min-width:220px;">
+          <div id="apple-pay-registry"></div>
+          <div id="paypal-button-registry" style="min-width:220px;"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -1100,6 +1103,7 @@
           </select>
         </div>
 
+        <div id="apple-pay-donate"></div>
         <div id="paypal-button-donate"></div>
 
         <div class="alt-donate" id="altDonate">
@@ -1207,6 +1211,7 @@
   </div>
 </footer>
 
+<script src="assets/apple-pay.js"></script>
 <script>
   // Header scroll state
   const header = document.getElementById('siteHeader');
@@ -1285,6 +1290,7 @@
     const isMonthly = freq === 'monthly';
     monthlyNote.style.display = isMonthly ? 'block' : 'none';
     if (donateButtonContainer) donateButtonContainer.style.display = isMonthly ? 'none' : 'block';
+    document.getElementById('apple-pay-donate').style.display = isMonthly ? 'none' : 'block';
     const altDonate = document.getElementById('altDonate');
     if (altDonate) altDonate.style.display = isMonthly ? 'none' : 'block';
   }
@@ -1515,6 +1521,35 @@
   }
 
   recalcRegistry();
+
+  // --- Apple Pay (assets/apple-pay.js; stays off until it is configured there) ---
+  if (window.FundApplePay) {
+    FundApplePay.mount({
+      container: document.getElementById('apple-pay-donate'),
+      getGift: () => {
+        const amount = parseFloat(customAmt.value);
+        if (!amount || amount < 1) { alert('Please enter a gift of $1 or more.'); return null; }
+        return { amount, description: `St. Barth Gorilla Fund Corp — ${document.getElementById('designation').value}` };
+      },
+      onStart: () => lockDonate(true),
+      onEnd: () => lockDonate(false),
+      onSuccess: details => showThankYou(donateButtonContainer, details, capturedAmount(details, NaN))
+    });
+    FundApplePay.mount({
+      container: document.getElementById('apple-pay-registry'),
+      getGift: () => {
+        const chosen = [...registryCheckboxes].filter(cb => cb.checked && registryItemAmount(cb) > 0);
+        const amount = chosen.reduce((sum, cb) => sum + registryItemAmount(cb), 0);
+        if (amount < 1) { alert('Select at least one item to give toward.'); return null; }
+        let label = chosen.slice(0, 3).map(cb => cb.dataset.name).join(', ');
+        if (chosen.length > 3) label += `, +${chosen.length - 3} more`;
+        return { amount, description: `St. Barth Gorilla Fund Corp Registry — ${label}` };
+      },
+      onStart: () => lockRegistry(true),
+      onEnd: () => lockRegistry(false),
+      onSuccess: details => showThankYou(document.getElementById('paypal-button-registry'), details, capturedAmount(details, NaN))
+    });
+  }
 
   // "Fund a Scholarship" opens the scholarship list in the registry
   const scholarGive = document.getElementById('scholarGive');

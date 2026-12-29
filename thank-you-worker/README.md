@@ -1,3 +1,23 @@
+# Apple Pay setup
+
+This Worker also runs Apple Pay on the donation forms. It works without the
+thank-you email below.
+
+1. **Candid Seal of Transparency** (free, candid.org). Apple requires it for US
+   nonprofits before showing a "Donate with Apple Pay" button.
+2. **PayPal keys:** developer.paypal.com -> **Apps & Credentials** -> **Live** ->
+   open or create an app -> make sure **Apple Pay** is ticked under Features.
+   Keep the page open for its Client ID and Secret key.
+3. **Worker:** follow "1. Create the Worker" below.
+4. **Settings:** Worker -> **Settings** -> **Variables and Secrets** -> add
+   `PAYPAL_CLIENT_ID` (Text) and `PAYPAL_CLIENT_SECRET` (**Secret**) -> **Deploy**.
+   Both must come from the same PayPal app.
+5. **Turn it on:** put the Worker address in `WORKER_URL` at the top of
+   `assets/apple-pay.js`. Empty means off.
+6. Give $1 from an iPhone in Safari on each form.
+
+---
+
 # Automatic thank-you email
 
 When someone completes a payment on the site, PayPal notifies this small

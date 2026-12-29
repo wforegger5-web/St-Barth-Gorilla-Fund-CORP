@@ -95,4 +95,47 @@ await worker.fetch(post(capture()), env({ FROM_NAME: 'The Fund', REPLY_TO: 'fund
 assert.equal(calls.resend[0].from, 'The Fund <info@stbarthgorillaexpeditions.com>'); assert.equal(calls.resend[0].reply_to, 'fund@stbarthgorillafund.org');
 ok('FROM_NAME and REPLY_TO settings are used');
 
+// ---- Apple Pay ----
+const SITE = 'https://stbarthgorillafund.org';
+const ap = (path, { method = 'POST', body, origin = SITE } = {}) => worker.fetch(new Request('https://w.example/applepay/' + path, { method, headers: { Origin: origin, 'content-type': 'application/json' }, body: body && JSON.stringify(body) }), env());
+function mockAp(captureStatus, captureBody) {
+  const seen = [];
+  globalThis.fetch = async (url, init) => {
+    if (String(url).endsWith('/token')) return Response.json({ access_token: 'tok' });
+    seen.push({ url: String(url), id: init.headers['PayPal-Request-Id'], body: JSON.parse(init.body) });
+    return String(url).endsWith('/capture') ? Response.json(captureBody, { status: captureStatus }) : Response.json({ id: 'ORDER12345' }, { status: 201 });
+  };
+  return seen;
+}
+const cap = (status) => ({ payer: { name: { given_name: 'Amy' }, email_address: 'private@example.com' }, purchase_units: [{ payments: { captures: [{ status, amount: { value: '25.00', currency_code: 'USD' } }] } }] });
+
+let seen = mockAp(201, cap('COMPLETED'));
+assert.equal((await ap('config', { method: 'GET', origin: 'https://evil.example' })).status, 403);
+res = await ap('config', { method: 'GET' });
+assert.deepEqual(await res.json(), { clientId: 'cid' }); assert.equal(res.headers.get('access-control-allow-origin'), SITE);
+assert.equal((await ap('orders', { method: 'OPTIONS' })).status, 204);
+ok('apple pay: only the site may call it, and the secret is never returned');
+
+for (const amount of ['0', '-5', 'abc', '100001', undefined]) assert.equal((await ap('orders', { body: { amount } })).status, 400);
+assert.equal(seen.length, 0);
+res = await ap('orders', { body: { amount: '25', description: 'x'.repeat(300) } });
+assert.deepEqual(await res.json(), { id: 'ORDER12345' });
+assert.equal(seen[0].body.purchase_units[0].amount.value, '25.00'); assert.equal(seen[0].body.purchase_units[0].description.length, 127);
+ok('apple pay: bad amounts rejected, good order created');
+
+res = await ap('orders/ORDER12345/capture'); let out = await res.text();
+assert.equal(res.status, 200); assert.match(out, /25\.00/); assert.doesNotMatch(out, /private@example/);
+assert.equal(seen[1].id, 'capture-ORDER12345');
+ok('apple pay: capture succeeds without exposing donor email');
+
+mockAp(201, cap('DECLINED')); assert.equal((await ap('orders/ORDER12345/capture')).status, 402);
+mockAp(422, { name: 'UNPROCESSABLE_ENTITY' }); assert.equal((await ap('orders/ORDER12345/capture')).status, 402);
+mockAp(503, {}); assert.equal((await ap('orders/ORDER12345/capture')).status, 500);
+ok('apple pay: declined and unknown results are told apart');
+
+calls = mockFetch({ ord: order({ payer: {}, payment_source: { apple_pay: { email_address: 'apple@example.com' } } }) });
+await worker.fetch(post(capture()), env());
+assert.deepEqual(calls.resend[0].to, ['apple@example.com']);
+ok('thank-you email also works for Apple Pay gifts');
+
 console.log(`\nall ${n} checks passed`);

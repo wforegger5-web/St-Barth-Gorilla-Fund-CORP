@@ -156,6 +156,7 @@
         </div>
         <label for="amt">Amount (USD)</label>
         <div class="amt-field"><span aria-hidden="true">$</span><input type="text" inputmode="decimal" autocomplete="off" id="amt" value="1,000"></div>
+        <div id="apple-pay-wp"></div>
         <div id="paypal-button-wp"></div>
         <p class="note">Designated gifts are honored where possible, but the board retains final authority to use all contributions for the Fund's charitable purposes.</p>
       </div>
@@ -170,6 +171,7 @@
   </div>
 </footer>
 
+<script src="assets/apple-pay.js"></script>
 <script>
   const amounts = document.getElementById('amounts');
   const amt = document.getElementById('amt');
@@ -212,6 +214,16 @@
       note.remove();
     }
   }
+  function showThanks(details){
+    lockAmt(false);
+    const name = details && details.payer && details.payer.name ? details.payer.name.given_name : '';
+    let value = NaN;
+    try { value = parseFloat(details.purchase_units[0].payments.captures[0].amount.value); } catch (e) {}
+    const p = document.createElement('p');
+    p.className = 'thanks';
+    p.textContent = `Thank you${name ? ', ' + name : ''}. Your gift${Number.isFinite(value) ? ' of $' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''} was received. PayPal is emailing you a receipt.`;
+    box.replaceChildren(p);
+  }
   if (typeof paypal !== 'undefined') {
     paypal.Buttons({
       style: { layout: 'vertical', color: 'black', shape: 'rect', label: 'donate' },
@@ -230,16 +242,7 @@
           }]
         });
       },
-      onApprove: (data, actions) => actions.order.capture().then(details => {
-        lockAmt(false);
-        const name = details && details.payer && details.payer.name ? details.payer.name.given_name : '';
-        let value = NaN;
-        try { value = parseFloat(details.purchase_units[0].payments.captures[0].amount.value); } catch (e) {}
-        const p = document.createElement('p');
-        p.className = 'thanks';
-        p.textContent = `Thank you${name ? ', ' + name : ''}. Your gift${Number.isFinite(value) ? ' of $' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ''} was received. PayPal is emailing you a receipt.`;
-        box.replaceChildren(p);
-      }),
+      onApprove: (data, actions) => actions.order.capture().then(showThanks),
       onError: err => {
         lockAmt(false);
         console.error('PayPal error:', err);
@@ -248,6 +251,22 @@
     }).render('#paypal-button-wp');
   } else {
     box.innerHTML = '<p class="note">The payment button didn’t load. Check your connection or ad blocker, then refresh.</p>';
+  }
+
+  // Apple Pay (assets/apple-pay.js; stays off until it is configured there)
+  if (window.FundApplePay) {
+    FundApplePay.mount({
+      container: document.getElementById('apple-pay-wp'),
+      buttonStyle: 'black',
+      getGift: () => {
+        const amount = readAmt();
+        if (!amount || amount < 1) { alert('Please enter a gift of $1 or more.'); return null; }
+        return { amount, description: 'St. Barth Gorilla Fund Corp — White Party' };
+      },
+      onStart: () => lockAmt(true),
+      onEnd: () => lockAmt(false),
+      onSuccess: showThanks
+    });
   }
 </script>
 </body>

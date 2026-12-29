@@ -1,5 +1,11 @@
 /**
- * St. Barth Gorilla Fund Corp — automatic thank-you email
+ * St. Barth Gorilla Fund Corp — Apple Pay + automatic thank-you email
+ *
+ * Does two separate jobs:
+ *  1. Apple Pay: creates and captures the PayPal order when a donor uses the
+ *     Apple Pay button on the site. Needs only PAYPAL_CLIENT_ID and
+ *     PAYPAL_CLIENT_SECRET.
+ *  2. Thank-you email (optional), described below. Needs every setting.
  *
  * A Cloudflare Worker. PayPal calls it (a "webhook") every time a payment is
  * completed. It checks the call really came from PayPal, looks up who paid,
@@ -27,6 +33,9 @@ const N = "Designated gifts are honored where possible, but the board retains fi
 
 export default {
   async fetch(request, env) {
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith('/applepay/')) return handleApplePay(request, env, pathname);
+
     if (request.method === 'GET') return new Response('Thank-you worker is running.');
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
 
@@ -74,7 +83,7 @@ export default {
       return new Response('Order lookup failed', { status: 500 }); // retry
     }
 
-    const email = order.payer?.email_address;
+    const email = order.payer?.email_address || order.payment_source?.apple_pay?.email_address;
     if (!email) {
       console.log('No payer email for order', orderId, '— skipping');
       return new Response('No payer email');
@@ -100,6 +109,84 @@ export default {
     return new Response('Thank-you sent');
   },
 };
+
+/* ------------------------------ Apple Pay ------------------------------- */
+
+const SITE_ORIGINS = ['https://stbarthgorillafund.org', 'https://www.stbarthgorillafund.org'];
+const MAX_GIFT = 100000;
+
+async function handleApplePay(request, env, pathname) {
+  const origin = request.headers.get('Origin');
+  if (!SITE_ORIGINS.includes(origin)) return new Response('Not allowed', { status: 403 });
+  const cors = {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
+  };
+  const reply = (body, status = 200) => Response.json(body, { status, headers: cors });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+
+  try {
+    if (request.method === 'GET' && pathname === '/applepay/config') {
+      if (!env.PAYPAL_CLIENT_ID || !env.PAYPAL_CLIENT_SECRET) return reply({ error: 'not configured' }, 503);
+      return reply({ clientId: env.PAYPAL_CLIENT_ID });
+    }
+
+    if (request.method === 'POST' && pathname === '/applepay/orders') {
+      const input = await request.json().catch(() => null);
+      const amount = Number(input?.amount);
+      if (!Number.isFinite(amount) || amount < 1 || amount > MAX_GIFT) return reply({ error: 'invalid amount' }, 400);
+      const description = String(input.description || 'St. Barth Gorilla Fund Corp').slice(0, 127);
+      const res = await paypalPost('/v2/checkout/orders', {
+        intent: 'CAPTURE',
+        purchase_units: [{ description, amount: { currency_code: 'USD', value: amount.toFixed(2) } }],
+        application_context: { shipping_preference: 'NO_SHIPPING' },
+      }, crypto.randomUUID(), env);
+      if (!res.ok) throw new Error(`PayPal create order returned ${res.status}: ${await res.text()}`);
+      return reply({ id: (await res.json()).id });
+    }
+
+    const match = pathname.match(/^\/applepay\/orders\/([A-Za-z0-9]{8,36})\/capture$/);
+    if (request.method === 'POST' && match) {
+      // Same request id for the same order, so a repeat can't charge twice.
+      const res = await paypalPost(`/v2/checkout/orders/${match[1]}/capture`, {}, `capture-${match[1]}`, env);
+      const order = await res.json().catch(() => ({}));
+      // 4xx means PayPal refused the charge. Anything else is unknown.
+      if (res.status >= 400 && res.status < 500) {
+        console.error('Capture refused:', res.status, JSON.stringify(order));
+        return reply({ error: 'declined' }, 402);
+      }
+      if (!res.ok) throw new Error(`PayPal capture returned ${res.status}`);
+      const capture = order.purchase_units?.[0]?.payments?.captures?.[0];
+      if (!capture) throw new Error('PayPal capture had no payment in it');
+      if (['DECLINED', 'FAILED'].includes(capture.status)) return reply({ error: 'declined' }, 402);
+      const name = order.payer?.name?.given_name;
+      return reply({
+        payer: name ? { name: { given_name: name } } : {},
+        purchase_units: [{ payments: { captures: [{ status: capture.status, amount: capture.amount }] } }],
+      });
+    }
+    return reply({ error: 'not found' }, 404);
+  } catch (err) {
+    console.error('Apple Pay error:', err.message);
+    return reply({ error: 'server error' }, 500);
+  }
+}
+
+async function paypalPost(path, body, requestId, env) {
+  const token = await getAccessToken(env);
+  return fetch(apiBase(env) + path, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      Prefer: 'return=representation',
+      'PayPal-Request-Id': requestId,
+    },
+    body: JSON.stringify(body),
+  });
+}
 
 /* ---------------------------- PayPal helpers ---------------------------- */
 
